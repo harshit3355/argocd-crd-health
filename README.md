@@ -13,7 +13,11 @@ argocd-crd-health generate | kubectl -n argocd patch configmap argocd-cm --type 
 
 Why a tool and not one snippet: a wildcard entry (`*/*`) in argocd-cm is matched before Argo CD's built-in checks, so a blanket generic check would replace all of them, including the Deployment and Pod logic, and a `nil` return does not hand control back. The entries have to be per kind.
 
-E2E_PLACEHOLDER
+Tested in a real cluster ([CI summary](reports/e2e-ci.md)): kind with Argo CD v3.6.2 and a custom `Widget` kind in sync wave 0, a ConfigMap in wave 1.
+
+- **Without a check**, the app ran wave 1 six seconds after it was created and reported Healthy while the Widget had no status at all.
+- `scan` flagged `e2e.example.com/Widget` as unchecked; after `generate`'s entry was patched into argocd-cm it listed it as a custom check.
+- **With the check**, a new app was Progressing and held wave 1 for 60 seconds while its Widget had no status, turned Degraded when the Widget reported `Ready=False` with reason `ProvisioningFailed`, and ran wave 1 ten seconds after `Ready=True`, ending Healthy.
 
 ## Results
 
