@@ -1,0 +1,74 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ARGOCD_VERSION: v3.6.2
+  ARGOCD_COMMIT: 8e8268ef2f3df99ca95663f5080fa6056f156805 # tag v3.6.2
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Fetch Argo CD's health fixtures at the pinned commit
+        run: |
+          git init -q argo-cd && cd argo-cd
+          git remote add origin https://github.com/argoproj/argo-cd.git
+          git sparse-checkout set resource_customizations
+          git fetch -q --depth 1 --filter=blob:none origin "$ARGOCD_COMMIT"
+          git checkout -q FETCH_HEAD
+      - name: Committed held-out report is reproducible
+        run: |
+          go run ./cmd/bench -fixtures argo-cd/resource_customizations
+          git diff --exit-code reports/benchmark.json reports/benchmark.md
+      - name: Every held-out verdict matches the real argocd binary
+        run: |
+          base=https://github.com/argoproj/argo-cd/releases/download/$ARGOCD_VERSION
+          curl -sSfLO "$base/argocd-linux-amd64" -sSfLO "$base/cli_checksums.txt"
+          grep ' argocd-linux-amd64$' cli_checksums.txt | sha256sum -c -
+          chmod +x argocd-linux-amd64
+          go run ./cmd/fidelity -fixtures argo-cd/resource_customizations -argocd ./argocd-linux-amd64
+
+  e2e:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          install_only: true
+      - run: bash e2e/run.sh
+        env:
+          OUT: e2e-out
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-results
+          path: e2e-out
+          if-no-files-found: ignore
