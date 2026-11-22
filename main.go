@@ -145,6 +145,9 @@ func write(w io.Writer, todo []crd, format, ns string) error {
 		return nil
 	}
 	for _, c := range todo {
+		// Argo CD runs a customization without the string library unless
+		// useOpenLibs is set; its own built-in checks run with it.
+		fmt.Fprintf(&b, "%sresource.customizations.useOpenLibs.%s_%s: \"true\"\n", strings.Repeat(" ", indent), c.Group, c.Kind)
 		fmt.Fprintf(&b, "%s%s: |\n%s", strings.Repeat(" ", indent), c.key(), block(indent+2))
 	}
 	_, err := io.WriteString(w, b.String())

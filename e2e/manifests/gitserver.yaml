@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: git}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: git-server, namespace: git}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: git-server}}
+  template:
+    metadata: {labels: {app: git-server}}
+    spec:
+      containers:
+        - name: git
+          image: gitserver:e2e
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /repo.git/info/refs?service=git-upload-pack, port: 8080}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: git-server, namespace: git}
+spec:
+  selector: {app: git-server}
+  ports: [{port: 80, targetPort: 8080}]

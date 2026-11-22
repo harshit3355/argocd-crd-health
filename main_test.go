@@ -73,8 +73,9 @@ func TestGenerateOnlyUncoveredKindsWithStatus(t *testing.T) {
 	if err := yaml.Unmarshal([]byte(gen.String()), &patch); err != nil {
 		t.Fatalf("generated patch is not YAML: %v\n%s", err, gen.String())
 	}
-	if len(patch.Data) != 1 || !strings.Contains(patch.Data["resource.customizations.health.e2e.example.com_Widget"], "return nil") {
-		t.Errorf("want exactly the Widget entry with the full script, got keys %v", keys(patch.Data))
+	if len(patch.Data) != 2 || !strings.Contains(patch.Data["resource.customizations.health.e2e.example.com_Widget"], "return nil") ||
+		patch.Data["resource.customizations.useOpenLibs.e2e.example.com_Widget"] != "true" {
+		t.Errorf("want exactly the Widget script and its useOpenLibs entry, got keys %v", keys(patch.Data))
 	}
 }
 

@@ -1,0 +1,9 @@
+# Wave 0: a custom resource whose controller would report status.conditions.
+apiVersion: e2e.example.com/v1
+kind: Widget
+metadata:
+  name: db-plain
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  size: small

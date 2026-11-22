@@ -1,0 +1,9 @@
+# Wave 1: must not be created before the Widget is healthy.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: after-db-plain
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+data:
+  needs: db-plain
