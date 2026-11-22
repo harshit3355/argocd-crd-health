@@ -60,7 +60,11 @@ log "installing Argo CD $ARGOCD, the Widget CRD and the git server"
 kubectl create namespace argocd
 kubectl apply --server-side -n argocd -f "$work/install.yaml" >/dev/null
 kubectl apply -f e2e/manifests/crd.yaml -f e2e/manifests/gitserver.yaml
-kubectl wait --for condition=established --timeout 60s crd/widgets.e2e.example.com
+# kubectl wait errors instead of waiting while the new CRD has no conditions yet.
+for _ in $(seq 30); do
+    [[ $(kubectl get crd widgets.e2e.example.com -o jsonpath='{.status.conditions[?(@.type=="Established")].status}') == True ]] && break
+    sleep 2
+done
 for d in argocd-repo-server argocd-redis argocd-server; do kubectl -n argocd rollout status "deploy/$d" --timeout 600s; done
 kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout 600s
 kubectl -n git rollout status deploy/git-server --timeout 300s
