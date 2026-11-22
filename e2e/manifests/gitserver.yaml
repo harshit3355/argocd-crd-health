@@ -16,7 +16,7 @@ spec:
           image: gitserver:e2e
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8080}]
-          readinessProbe: {httpGet: {path: /repo.git/info/refs?service=git-upload-pack, port: 8080}}
+          readinessProbe: {httpGet: {path: "/repo.git/info/refs?service=git-upload-pack", port: 8080}}
 ---
 apiVersion: v1
 kind: Service
