@@ -26,6 +26,9 @@ cleanup() {
         kubectl -n argocd get applications -o yaml | grep -A12 -E "^  status:|operationState:" | head -80 || true
         kubectl -n argocd logs statefulset/argocd-application-controller --tail 30 || true
         kubectl -n default get widgets,configmaps || true
+        kubectl -n git get pods -o wide || true
+        kubectl -n git logs deploy/git-server --tail 30 || true
+        kubectl -n argocd get pods || true
     fi
     [[ ${KEEP_CLUSTER:-0} == 1 ]] || kind delete cluster --name "$CLUSTER" >/dev/null 2>&1 || true
     rm -rf "$work"
@@ -38,7 +41,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$work/gitserver" ./
 cp -r e2e/repo "$work/repo"
 docker build -q -t gitserver:e2e -f - "$work" <<'DOCKERFILE'
 FROM alpine:3.22
-RUN apk add --no-cache git
+RUN apk add --no-cache git git-daemon  # git-daemon ships git-http-backend
 COPY gitserver /gitserver
 COPY repo /repo-src
 USER 65532
