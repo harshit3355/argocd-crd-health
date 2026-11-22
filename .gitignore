@@ -1,0 +1,5 @@
+/argocd-crd-health
+/dist/
+/scripts/
+/reports/e2e/
+/e2e-out/
