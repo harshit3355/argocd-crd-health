@@ -1,0 +1,116 @@
+{
+  "argo_cd": "v3.6.2",
+  "kinds": 152,
+  "scores": [
+    {
+      "method": "none",
+      "cases": 734,
+      "agree": 0,
+      "missed_failures": 218,
+      "hidden_waits": 240,
+      "false_alarms": 0,
+      "confusion": {
+        "Degraded": {
+          "(no health)": 218
+        },
+        "Healthy": {
+          "(no health)": 217
+        },
+        "Missing": {
+          "(no health)": 3
+        },
+        "Progressing": {
+          "(no health)": 240
+        },
+        "Suspended": {
+          "(no health)": 36
+        },
+        "Unknown": {
+          "(no health)": 20
+        }
+      }
+    },
+    {
+      "method": "kstatus",
+      "cases": 734,
+      "agree": 124,
+      "missed_failures": 192,
+      "hidden_waits": 219,
+      "false_alarms": 3,
+      "confusion": {
+        "Degraded": {
+          "(no health)": 96,
+          "Healthy": 96,
+          "Progressing": 26
+        },
+        "Healthy": {
+          "(no health)": 111,
+          "Healthy": 103,
+          "Progressing": 3
+        },
+        "Missing": {
+          "(no health)": 3
+        },
+        "Progressing": {
+          "(no health)": 126,
+          "Healthy": 93,
+          "Progressing": 21
+        },
+        "Suspended": {
+          "(no health)": 14,
+          "Healthy": 18,
+          "Progressing": 4
+        },
+        "Unknown": {
+          "(no health)": 10,
+          "Healthy": 10
+        }
+      }
+    },
+    {
+      "method": "generic",
+      "cases": 734,
+      "agree": 425,
+      "missed_failures": 87,
+      "hidden_waits": 57,
+      "false_alarms": 27,
+      "confusion": {
+        "Degraded": {
+          "(no health)": 64,
+          "Degraded": 113,
+          "Healthy": 23,
+          "Progressing": 18
+        },
+        "Healthy": {
+          "(no health)": 59,
+          "Degraded": 2,
+          "Healthy": 130,
+          "Progressing": 25,
+          "Suspended": 1
+        },
+        "Missing": {
+          "(no health)": 3
+        },
+        "Progressing": {
+          "(no health)": 26,
+          "Degraded": 7,
+          "Healthy": 31,
+          "Progressing": 176
+        },
+        "Suspended": {
+          "(no health)": 19,
+          "Healthy": 3,
+          "Progressing": 8,
+          "Suspended": 6
+        },
+        "Unknown": {
+          "(no health)": 9,
+          "Degraded": 1,
+          "Progressing": 9,
+          "Suspended": 1
+        }
+      }
+    }
+  ],
+  "set": "held-out"
+}
