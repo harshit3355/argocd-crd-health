@@ -29,6 +29,7 @@ cleanup() {
         kubectl -n git get pods -o wide || true
         kubectl -n git logs deploy/git-server --tail 30 || true
         kubectl -n argocd get pods || true
+        kubectl -n argocd get events --field-selector type=Warning | tail -15 || true
     fi
     [[ ${KEEP_CLUSTER:-0} == 1 ]] || kind delete cluster --name "$CLUSTER" >/dev/null 2>&1 || true
     rm -rf "$work"
@@ -54,9 +55,16 @@ kind create cluster --name "$CLUSTER" --wait 180s
 kind load docker-image --name "$CLUSTER" gitserver:e2e
 # Preload images from the host: registry access from inside kind fails on
 # some WSL setups. If loading fails, the node pulls them itself.
+# Multi-platform images don't load with plain kind load on Docker's containerd
+# image store, so only the node's platform is saved and loaded as an archive.
 for img in $(grep -oE 'image: [^ ]+' "$work/install.yaml" | awk '{print $2}' | sort -u); do
-    docker pull -q "$img" >/dev/null && kind load docker-image --name "$CLUSTER" "$img" >/dev/null 2>&1 ||
+    if docker pull -q --platform linux/amd64 "$img" >/dev/null &&
+        docker save --platform linux/amd64 -o "$work/image.tar" "$img" &&
+        kind load image-archive --name "$CLUSTER" "$work/image.tar" >/dev/null 2>&1; then
+        log "preloaded $img"
+    else
         log "could not preload $img; the node will pull it"
+    fi
 done
 
 log "installing Argo CD $ARGOCD, the Widget CRD and the git server"
