@@ -57,8 +57,20 @@ kind load docker-image --name "$CLUSTER" gitserver:e2e
 # some WSL setups. If loading fails, the node pulls them itself.
 # Multi-platform images don't load with plain kind load on Docker's containerd
 # image store, so only the node's platform is saved and loaded as an archive.
+# pull <image>: retries, then Docker Hub for ECR Public's mirror of official
+# images (public.ecr.aws rate-limits anonymous pulls from CI runners).
+pull() {
+    local img=$1 alt i
+    for i in 1 2 3; do
+        docker pull -q --platform linux/amd64 "$img" >/dev/null 2>&1 && return 0
+        sleep $((i * 10))
+    done
+    alt=${img#public.ecr.aws/docker/library/}
+    [[ $alt != "$img" ]] && docker pull -q --platform linux/amd64 "docker.io/library/$alt" >/dev/null 2>&1 &&
+        docker tag "docker.io/library/$alt" "$img"
+}
 for img in $(grep -oE 'image: [^ ]+' "$work/install.yaml" | awk '{print $2}' | sort -u); do
-    if docker pull -q --platform linux/amd64 "$img" >/dev/null &&
+    if pull "$img" &&
         docker save --platform linux/amd64 -o "$work/image.tar" "$img" &&
         kind load image-archive --name "$CLUSTER" "$work/image.tar" >/dev/null 2>&1; then
         log "preloaded $img"
