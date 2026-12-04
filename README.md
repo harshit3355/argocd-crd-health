@@ -63,6 +63,8 @@ The design history is in the commits: v1 (46.0% on the design set) learned that 
 
 ## Install
 
+The code is public for reading; for permission to use it, open an issue.
+
 Download a binary from the [releases](https://github.com/harshit3355/argocd-crd-health/releases) (Linux, macOS, Windows; SHA-256 sums and SLSA build provenance), or `go install github.com/harshit3355/argocd-crd-health@latest`. It needs read access to CRDs and to the `argocd-cm` ConfigMap.
 
 ## Limits
@@ -83,4 +85,4 @@ Download a binary from the [releases](https://github.com/harshit3355/argocd-crd-
 
 ## License
 
-Apache 2.0. The benchmark reads Argo CD's test fixtures (Apache 2.0) from the Argo CD repository at the pinned commit; they are not copied into this repository.
+All rights reserved; see [LICENSE](LICENSE). The benchmark reads Argo CD's test fixtures (Apache 2.0) from the Argo CD repository at the pinned commit; they are not copied into this repository.
