@@ -19,6 +19,8 @@ Tested in a real cluster ([CI summary](reports/e2e-ci.md)): kind with Argo CD v3
 - `scan` flagged `e2e.example.com/Widget` as unchecked; after `generate`'s entry was patched into argocd-cm it listed it as a custom check.
 - **With the check**, a new app was Progressing and held wave 1 for 60 seconds while its Widget had no status, turned Degraded when the Widget reported `Ready=False` with reason `ProvisioningFailed`, and ran wave 1 ten seconds after `Ready=True`, ending Healthy.
 
+Write-up on Medium: [57.9% vs 0%: Health Checks for the CRDs Argo CD Doesn't Know](https://medium.com/@harshitnagila555/57-9-vs-0-health-checks-for-the-crds-argo-cd-doesnt-know-2e2ccd165ca2)
+
 ## Results
 
 Ground truth is Argo CD's own test suite: 1,397 objects in `resource_customizations/*/*/testdata` of Argo CD v3.6.2, each labeled with the status its hand-written check returns. Kinds are split by a SHA-256 hash of `group/kind` into a design set (663 objects, 141 kinds), used to write the generic check, and a held-out set (734 objects, 152 kinds) that was run once, after the check was frozen in commit `2e69614`.
