@@ -63,11 +63,11 @@ In order, first match wins:
 
 The design history is in the commits: v1 (46.0% on the design set) learned that `Progressing=True` usually means a finished rollout, that Argo Rollouts' `observedGeneration` is a string, and that many kinds use condition types other than `Ready`; v3, frozen, reached 65.3% on the design set.
 
-## Install
+## Build
 
 The code is public for reading; for permission to use it, open an issue.
 
-Download a binary from the [releases](https://github.com/harshit3355/argocd-crd-health/releases) (Linux, macOS, Windows; SHA-256 sums and SLSA build provenance), or `go install github.com/harshit3355/argocd-crd-health@latest`. It needs read access to CRDs and to the `argocd-cm` ConfigMap.
+Build it from source with Go 1.26 or later: `go build .`. It needs read access to CRDs and to the `argocd-cm` ConfigMap.
 
 ## Limits
 
