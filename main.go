@@ -45,7 +45,7 @@ type crd struct {
 func (c crd) key() string { return keyPrefix + c.Group + "_" + c.Kind }
 
 func main() {
-	if len(os.Args) < 2 {
+	if len(os.Args) < 2 || strings.HasPrefix(os.Args[1], "-") {
 		fmt.Fprintln(os.Stderr, "usage: argocd-crd-health scan|generate|eval [flags]")
 		os.Exit(2)
 	}

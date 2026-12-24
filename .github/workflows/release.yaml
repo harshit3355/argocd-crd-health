@@ -1,8 +1,8 @@
 name: release
 
 on:
-  push:
-    tags: ["v*"]
+  # By hand, on a tag. A tag alone publishes no binaries: the licence doesn't allow using them.
+  workflow_dispatch:
 
 permissions:
   contents: write     # create the release
